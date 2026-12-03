@@ -1,36 +1,107 @@
 @import "tailwindcss";
 
-body {
-  margin: 0;
-  padding: 0;
-  font-family: "Inter", sans-serif;
+@theme {
+  --color-cobalt: #014ABA;
+  --color-cobalt-deep: #013385;
+  --color-cobalt-soft: #E6EEFA;
+  --color-alabaster: #F8F3F0;
+  --color-stone: #EFE7E1;
+  --color-ink: #0B1A33;
+  --color-ink-muted: #4D5E7A;
+
+  --font-display: "Space Grotesk", sans-serif;
+  --font-serif-accent: "Instrument Serif", serif;
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+:root {
+  --cobalt: #014ABA;
+  --cobalt-deep: #013385;
+  --alabaster: #F8F3F0;
+  --stone: #EFE7E1;
+  --ink: #0B1A33;
+  --ink-muted: #4D5E7A;
 }
 
 html {
+  background-color: #F8F3F0;
+  color: #0B1A33;
   scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-@keyframes spin-slow {
-  to {
-    transform: rotate(360deg);
-  }
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #F8F3F0;
+  color: #0B1A33;
+  font-family: "Inter", sans-serif;
+  overflow-x: hidden;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+h1,
+h2,
+h3,
+.font-display {
+  font-family: "Space Grotesk", sans-serif;
+  letter-spacing: -0.025em;
 }
 
-.animate-spin-slow {
-  animation: spin-slow 8s linear infinite;
+.font-serif-accent {
+  font-family: "Instrument Serif", serif;
 }
 
-.animate-fade-in {
-  animation: fadeIn 0.6s ease-out forwards;
+.font-mono-tech {
+  font-family: "JetBrains Mono", monospace;
+}
+
+::selection {
+  background-color: #014ABA;
+  color: #F8F3F0;
+}
+
+/* Prevent kerning shifts during GSAP SplitText splits */
+.gsap-split {
+  font-kerning: none;
+  text-rendering: optimizeSpeed;
+}
+
+/* Subtle architectural dot grid for formal bento surfaces */
+.bg-architectural-grid {
+  background-image: radial-gradient(rgba(1, 74, 186, 0.09) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Interactive cursor spotlight card */
+.spotlight-card {
+  position: relative;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--mouse-x, -999px) var(--mouse-y, -999px),
+      rgba(1, 74, 186, 0.07),
+      transparent 45%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

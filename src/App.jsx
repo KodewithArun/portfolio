@@ -1,5 +1,3 @@
-import { motion } from "framer-motion";
-
 import Landing, { Navbar } from "./components/Landing";
 import AboutMeSection from "./components/About";
 import Services from "./components/Services";
@@ -11,24 +9,51 @@ import Contact from "./components/Contact";
 
 function App() {
   return (
-    <motion.div
-      className="App"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.5 }}
-    >
+    <div className="App min-h-screen bg-[#F8F3F0] text-[#0B1A33]">
       <Navbar />
-      <Landing />
-      <AboutMeSection />
-      <Services />
-      <Experiences />
-      <Projects />
-      <Blog />
-      <Testimonial />
-      <Contact />
+      <main>
+        <Landing />
+        <AboutMeSection />
+        <Services />
+        <Experiences />
+        <Projects />
+        <Blog />
+        <Testimonial />
+        <Contact />
+      </main>
+      <footer className="border-t border-[#014ABA]/12 bg-white py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#4D5E7A]">
+          <p className="font-mono-tech">
+            © {new Date().getFullYear()} Arun Pandey Laudari · Kathmandu, Nepal
+          </p>
 
-    </motion.div>
+          <div className="flex flex-wrap items-center gap-5 font-medium">
+            <a href="#contact" className="text-[#014ABA] font-semibold hover:underline">
+              Start a Project
+            </a>
+            <a href="/Arun_Pandey_Laudari.pdf" download className="hover:text-[#014ABA] transition-colors">
+              Resume
+            </a>
+            <a
+              href="https://github.com/KodewithArun"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#014ABA] transition-colors"
+            >
+              GitHub
+            </a>
+            <a
+              href="https://www.linkedin.com/in/arun-pandey-laudari-214a9832a"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#014ABA] transition-colors"
+            >
+              LinkedIn
+            </a>
+          </div>
+        </div>
+      </footer>
+    </div>
   );
 }
 

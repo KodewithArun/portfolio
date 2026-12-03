@@ -1,303 +1,247 @@
-import { useMemo, useRef, useState, useEffect } from "react";
-import {
-    FiUser,
-    FiCpu,
-    FiAward,
-    FiArrowRight,
-} from "react-icons/fi";
+import { useRef } from "react";
+import { FiAward, FiBook, FiCheckCircle, FiCompass } from "react-icons/fi";
+import { gsap, useGSAP, ScrollTrigger, animateSectionHeader, handleSpotlightMove } from "../lib/gsap";
 
-const sections = [
-    {
-        id: "about",
-        title: "About me",
-        icon: <FiUser />,   
-        content: {
-            heading: "AI Engineer & Backend Developer",
-            description: `I design and build intelligent AI systems and high-performance backend infrastructure, turning complex requirements into secure, scalable, production-ready applications.
+const competencies = [
+  {
+    title: "Backend & API Engineering",
+    detail: "Django, DRF, Django Ninja, FastAPI, JWT/OAuth, Redis & Celery",
+  },
+  {
+    title: "Relational & Vector Databases",
+    detail: "PostgreSQL, MySQL, SQLite, pgvector, Qdrant & Elasticsearch",
+  },
+  {
+    title: "Multi-Agent AI & Observability",
+    detail: "LangGraph, Google ADK, CrewAI, MCP, RAG & LangSmith monitoring",
+  },
+  {
+    title: "Data Science, Analysis & ML",
+    detail: "NumPy, Pandas, Matplotlib, Seaborn, Scikit-learn, TensorFlow & PyTorch",
+  },
+];
 
-My expertise spans Generative AI (GenAI), advanced Retrieval-Augmented Generation (RAG) pipelines, multi-agent ecosystems, and MCP (Model Context Protocol) servers. On the systems side, I architect secure RESTful APIs with Django REST Framework (DRF), Django Ninja, and FastAPI; design high-throughput PostgreSQL schemas for efficiency and horizontal scale; and containerize services with Docker for consistent, dependable deployments.
+const education = [
+  {
+    degree: "Bachelor of Computer Application (BCA)",
+    institution: "Tribhuvan University Affiliate College",
+    duration: "2022 – Present",
+    gpa: "3.6 GPA",
+    note: "Software Engineering, Database Management, Machine Learning & AI",
+  },
+  {
+    degree: "Higher Secondary (+2 Science)",
+    institution: "Aroma College",
+    duration: "2019 – 2021",
+    gpa: "3.43 GPA",
+    note: "Physics, Chemistry, Mathematics & Computer Science",
+  },
+  {
+    degree: "Secondary Education Exam (SEE)",
+    institution: "Usha English Boarding School",
+    duration: "2019",
+    gpa: "3.45 GPA",
+    note: "Distinction with Honors in Mathematics & Computer Studies",
+  },
+];
 
-Guided by data analysis and machine learning best practices, I focus on shipping low-latency, resilient, enterprise-grade software that delivers measurable real-world impact.`,
-        },
-    },
-    {
-        id: "education",
-        title: "Education",
-        icon: <FiCpu />,
-        content: {
-            heading: "My Academic Journey",
-            description: `A chronological overview of my educational milestones, laying the mathematical and scientific groundwork for engineering robust backend systems and smart AI solutions.`,
-            items: [
-                {
-                    degree: "Bachelor of Computer Application (BCA)",
-                    institution: "Tribhuvan University Affiliate College",
-                    duration: "2022 - Present",
-                    description: "Specializing in Machine Learning, Data Analysis, Software Engineering, Database Management, and Artificial Intelligence. Maintaining an outstanding academic record with a cumulative GPA of 3.6."
-                },
-                {
-                    degree: "Higher Secondary Education (+2 Science)",
-                    institution: "Aroma College",
-                    duration: "2019 - 2021",
-                    description: "Majored in Physics, Chemistry, Mathematics, and Computer Science. Graduated with a high distinction score of 3.43 GPA."
-                },
-                {
-                    degree: "Secondary Education Exam (SEE)",
-                    institution: "Usha English Boarding School",
-                    duration: "Graduated 2019",
-                    description: "Completed secondary education exam with distinction, securing a strong 3.45 GPA, with honors in Mathematics and Computer Studies."
-                }
-            ],
-        },
-    },
-    {
-        id: "awards",
-        title: "Achievements",
-        icon: <FiAward />,
-        content: {
-            heading: "Achievements & Certifications",
-            description: "A showcase of my professional certifications, key hackathon triumphs, and academic mentorship experiences in the field of AI, Machine Learning, and Software Engineering.",
-            awards: [
-                {
-                    title: "Hackathon Winner – United Technical College",
-                    year: "2025",
-                    description: "Recognized for excellence in innovation, technical problem-solving, and teamwork among top participants."
-                },
-                {
-                    title: "Mentor – Chitwan Utsav 2.0 Hackathon",
-                    year: "2025",
-                    description: "Guided participants in designing AI-driven solutions and integrating ML models into functional prototypes."
-                },
-                {
-                    title: "Machine Learning, Deep Learning, and RAG Frameworks Course",
-                    year: "2025",
-                    description: "Focused on building intelligent agents with LangGraph, Agno, and Retrieval-Augmented Generation (RAG) architectures."
-                },
-                {
-                    title: "Complete Data Science, Machine Learning, Deep Learning, and NLP Bootcamp",
-                    year: "2025",
-                    description: "Udemy Bootcamp by Krish Naik; covered end-to-end data science pipelines, model deployment, and NLP techniques."
-                }
-            ],
-        },
-    },
+const achievements = [
+  {
+    year: "2025",
+    title: "Hackathon Winner – United Technical College",
+    detail: "Led Team ByteForce to 1st place in a 36-hour innovation build.",
+  },
+  {
+    year: "2025",
+    title: "Mentor – Chitwan Utsav 2.0 Hackathon",
+    detail: "Guided teams on system architecture, APIs, and ML prototype integration.",
+  },
+  {
+    year: "2025",
+    title: "ML, Deep Learning & RAG Frameworks",
+    detail: "Agentic workflows with LangGraph, Agno & grounded RAG architectures.",
+  },
+  {
+    year: "2025",
+    title: "Data Science, ML, DL & NLP Bootcamp",
+    detail: "End-to-end data pipelines, model deployment & NLP (Krish Naik).",
+  },
 ];
 
 export default function AboutMeSection() {
-    const [active, setActive] = useState(sections[0]);
+  const sectionRef = useRef(null);
 
-    const contentRef = useRef(null);
+  useGSAP(
+    () => {
+      animateSectionHeader(sectionRef.current);
 
-    useEffect(() => {
-        if (contentRef.current) {
-            contentRef.current.scrollTo({
-                top: 0,
-                behavior: "smooth",
-            });
-        }
-    }, [active]);
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const cards = gsap.utils.toArray("[data-about-card]");
+        gsap.set(cards, { y: 24, opacity: 0 });
+        ScrollTrigger.batch(cards, {
+          start: "top 86%",
+          once: true,
+          onEnter: (batch) =>
+            gsap.to(batch, {
+              y: 0,
+              opacity: 1,
+              duration: 0.65,
+              stagger: 0.1,
+              ease: "power3.out",
+              overwrite: true,
+            }),
+        });
+      });
+    },
+    { scope: sectionRef }
+  );
 
-    const renderContent = useMemo(() => {
-        switch (active.id) {
-            case "about":
-                return (
-                    <div className="space-y-6">
-                        <div className="flex items-center gap-3 text-2xl text-blue-950">
-                            {active.icon}
-                            <span className="text-xs uppercase tracking-widest font-semibold text-gray-400">Profile</span>
-                        </div>
+  return (
+    <section
+      id="about"
+      ref={sectionRef}
+      className="w-full py-16 sm:py-24 bg-white border-b border-[#014ABA]/12"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        {/* Editorial Intro Row */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 mb-12 pb-10 border-b border-[#014ABA]/12 items-end">
+          <div className="lg:col-span-7">
+            <span
+              data-anim="eyebrow"
+              className="font-mono-tech text-xs uppercase tracking-widest font-semibold text-[#014ABA] block mb-3"
+            >
+              About Me
+            </span>
+            <h2
+              data-anim="heading"
+              className="gsap-split font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold leading-[1.12] text-[#0B1A33]"
+            >
+              Engineering{" "}
+              <span className="font-serif-accent italic font-normal text-[#014ABA] text-[1.08em]">
+                reliable backends,
+              </span>{" "}
+              full-stack products, and intelligent AI systems.
+            </h2>
+          </div>
 
-                        <div>
-                            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-blue-950 mb-6">
-                                {active.content.heading}
-                            </h2>
+          <div className="lg:col-span-5" data-anim="lead">
+            <p className="text-[#4D5E7A] text-base leading-relaxed">
+              From relational PostgreSQL &amp; MySQL schemas, RESTful APIs, and Dockerized CI pipelines to React interfaces, ML models, and multi-agent RAG workflows — I build software designed for clarity, speed, and scale.
+            </p>
+          </div>
+        </div>
 
-                            <p className="leading-[1.8] text-gray-655 text-base sm:text-lg whitespace-pre-line">
-                                {active.content.description}
-                            </p>
+        {/* Unified 3-Column Bento Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          {/* Column 1: Engineering Approach & Structured Stack */}
+          <div
+            data-about-card
+            className="lg:col-span-4 bg-[#014ABA] text-[#F8F3F0] rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-[0_18px_45px_-20px_rgba(1,74,186,0.55)]"
+          >
+            <div>
+              <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-widest text-[#F8F3F0]/80 mb-5">
+                <FiCompass className="text-sm" />
+                <span>Engineering Approach</span>
+              </div>
 
-                            {/* Core Pillars */}
-                            <div className="mt-8 border-t border-gray-100 pt-6 animate-slideUp">
-                                <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3.5">Core Focus Areas</h3>
-                                <div className="flex flex-wrap gap-2">
-                                    <span className="px-3.5 py-1.5 rounded-xl bg-gray-50 border border-gray-100 text-xs font-semibold text-gray-700 hover:border-blue-950 hover:bg-white transition-all duration-300 cursor-default shadow-sm hover:scale-[1.02]">
-                                        Machine Learning & Data Science
-                                    </span>
-                                    <span className="px-3.5 py-1.5 rounded-xl bg-gray-50 border border-gray-100 text-xs font-semibold text-gray-700 hover:border-blue-950 hover:bg-white transition-all duration-300 cursor-default shadow-sm hover:scale-[1.02]">
-                                        Generative AI & RAG Pipelines
-                                    </span>
-                                    <span className="px-3.5 py-1.5 rounded-xl bg-gray-50 border border-gray-100 text-xs font-semibold text-gray-700 hover:border-blue-950 hover:bg-white transition-all duration-300 cursor-default shadow-sm hover:scale-[1.02]">
-                                        Multi-Agent AI Orchestration
-                                    </span>
-                                    <span className="px-3.5 py-1.5 rounded-xl bg-gray-50 border border-gray-100 text-xs font-semibold text-gray-700 hover:border-blue-950 hover:bg-white transition-all duration-300 cursor-default shadow-sm hover:scale-[1.02]">
-                                        Django, DRF, Ninja & FastAPI
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                );
-
-            case "education":
-                return (
-                    <div className="space-y-6">
-                        <div className="flex items-center gap-3 text-2xl text-blue-950">
-                            {active.icon}
-                            <span className="text-xs uppercase tracking-widest font-semibold text-gray-400">Academic History</span>
-                        </div>
-
-                        <div>
-                            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-blue-950 mb-4">
-                                {active.content.heading}
-                            </h2>
-
-                            <p className="leading-[1.8] text-gray-655 text-base sm:text-lg mb-10 whitespace-pre-line">
-                                {active.content.description}
-                            </p>
-
-                            <div className="relative pl-5 sm:pl-6 border-l border-gray-250 space-y-8 sm:space-y-10 py-2">
-                                {active.content.items.map((item, index) => (
-                                    <div key={index} className="relative group">
-                                        {/* Circle Timeline indicator */}
-                                        <div className="absolute -left-[22px] sm:-left-[32px] top-1.5 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-white border-2 border-gray-300 group-hover:border-blue-950 transition duration-300 flex items-center justify-center">
-                                            <div className="w-1.5 h-1.5 rounded-full bg-gray-200 group-hover:bg-blue-950 transition duration-300" />
-                                        </div>
-
-                                        {/* Timeline content card */}
-                                        <div className="transition duration-300">
-                                            <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">{item.duration}</span>
-                                            <h3 className="text-lg sm:text-xl font-bold text-blue-950 mt-1 group-hover:text-blue-950 transition-colors duration-300">{item.degree}</h3>
-                                            <p className="text-sm font-semibold text-gray-500 mt-1">{item.institution}</p>
-                                            <p className="text-gray-650 text-sm sm:text-base mt-3 leading-relaxed">{item.description}</p>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                );
-
-            case "awards":
-                return (
-                    <div className="space-y-6">
-                        <div className="flex items-center gap-3 text-2xl text-blue-950">
-                            {active.icon}
-                            <span className="text-xs uppercase tracking-widest font-semibold text-gray-400">Achievements</span>
-                        </div>
-
-                        <div>
-                            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-blue-950 mb-4">
-                                {active.content.heading}
-                            </h2>
-
-                            <p className="leading-[1.8] text-gray-655 text-base sm:text-lg mb-8 whitespace-pre-line">
-                                {active.content.description}
-                            </p>
-
-                            <div className="space-y-6">
-                                {active.content.awards.map((award, index) => (
-                                    <div
-                                        key={index}
-                                        className="border-b border-gray-100 pb-6 hover:border-blue-950 transition-colors duration-300 group cursor-default"
-                                    >
-                                    <div className="flex items-start justify-between gap-3 sm:gap-4">
-                                        <div className="flex items-start gap-3 sm:gap-4">
-                                            <FiArrowRight className="mt-1 text-gray-400 group-hover:text-blue-950 group-hover:translate-x-1 transition-all duration-300 text-sm sm:text-base flex-shrink-0" />
-                                            <div>
-                                                <h3 className="text-base sm:text-lg font-semibold text-gray-800 group-hover:text-blue-950 transition-colors duration-300">
-                                                        {award.title}
-                                                    </h3>
-                                                    {award.description && (
-                                                        <p className="text-gray-500 text-sm sm:text-base mt-1.5 leading-relaxed">
-                                                            {award.description}
-                                                        </p>
-                                                    )}
-                                                </div>
-                                            </div>
-                                            <span className="text-gray-400 text-xs sm:text-sm font-semibold group-hover:text-blue-950 transition-colors duration-300 whitespace-nowrap">
-                                                {award.year}
-                                            </span>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                );
-
-            default:
-                return null;
-        }
-    }, [active]);
-
-    return (
-        <section id="about" className="w-full py-14 sm:py-20 bg-white border-t border-b border-gray-100 overflow-hidden animate-fadeIn">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6">
-                {/* TABBED CONTENT */}
-                <div className="flex flex-col min-h-[500px]">
-                    {/* Navigation Tab Bar */}
-                    <div className="flex border-b border-gray-100 mb-8 pb-1 gap-2 sm:gap-6 overflow-x-auto no-scrollbar">
-                        {sections.map((item) => {
-                            const isActive = active.id === item.id;
-                            return (
-                                <button
-                                    key={item.id}
-                                    onClick={() => setActive(item)}
-                                    className={`relative pb-4 text-left transition-all duration-300 focus:outline-none whitespace-nowrap px-2 font-semibold cursor-pointer ${isActive
-                                        ? "text-blue-950 text-base sm:text-lg font-bold"
-                                        : "text-gray-400 hover:text-gray-600 text-sm sm:text-base"
-                                        }`}
-                                >
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-lg">{item.icon}</span>
-                                        <span>{item.title}</span>
-                                    </div>
-
-                                    {isActive && (
-                                        <div className="absolute bottom-0 left-0 w-full h-[2px] bg-blue-950 rounded-full" />
-                                    )}
-                                </button>
-                            );
-                        })}
-                    </div>
-
-                    {/* Content Area */}
-                    <div
-                        ref={contentRef}
-                        className="flex-1 px-2 py-4 scroll-smooth"
-                    >
-                        <div
-                            key={active.id}
-                            className="animate-slideUp duration-500"
-                        >
-                            {renderContent}
-                        </div>
-                    </div>
-                </div>
+              <p className="text-sm sm:text-[15px] text-[#F8F3F0]/92 leading-relaxed mb-6">
+                Grounded in computer science, data analysis, and clean system design, I prioritize maintainable backend architecture, automated CI/CD deployment, and observable AI/ML integration.
+              </p>
             </div>
 
-            {/* Custom Embedded CSS */}
-            <style>{`
-                .animate-slideUp {
-                    animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-                }
-                @keyframes slideUp {
-                    from {
-                        opacity: 0;
-                        transform: translateY(20px);
-                    }
-                    to {
-                        opacity: 1;
-                        transform: translateY(0);
-                    }
-                }
-                .no-scrollbar::-webkit-scrollbar {
-                    display: none;
-                }
-                .no-scrollbar {
-                    -ms-overflow-style: none;
-                    scrollbar-width: none;
-                }
-            `}</style>
-        </section>
-    );
+            <div className="space-y-3.5 pt-5 border-t border-[#F8F3F0]/18">
+              <span className="font-mono-tech text-[10px] uppercase tracking-widest text-[#F8F3F0]/70 block">
+                Core Capabilities
+              </span>
+              {competencies.map((item) => (
+                <div key={item.title} className="flex items-start gap-2.5">
+                  <FiCheckCircle className="text-[#F8F3F0] mt-0.5 shrink-0 text-sm" />
+                  <div>
+                    <p className="font-display text-xs sm:text-sm font-bold text-[#F8F3F0] leading-snug">
+                      {item.title}
+                    </p>
+                    <p className="font-mono-tech text-[11px] text-[#F8F3F0]/75 leading-relaxed mt-0.5">
+                      {item.detail}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Column 2: Education Timeline */}
+          <div
+            data-about-card
+            onMouseMove={handleSpotlightMove}
+            className="spotlight-card lg:col-span-4 bg-[#F8F3F0]/65 border border-[#014ABA]/15 rounded-2xl p-6 sm:p-8 flex flex-col justify-between"
+          >
+            <div>
+              <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-widest text-[#014ABA] font-semibold mb-6">
+                <FiBook className="text-sm" />
+                <span>Education</span>
+              </div>
+
+              <div className="relative pl-5 border-l border-[#014ABA]/25 space-y-5">
+                {education.map((edu, idx) => (
+                  <div
+                    key={idx}
+                    className="relative bg-white/85 border border-[#014ABA]/10 rounded-xl p-4"
+                  >
+                    <span className="absolute -left-[25px] top-5 w-2.5 h-2.5 rounded-full bg-[#014ABA] ring-4 ring-[#F8F3F0]" />
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <span className="font-mono-tech text-[11px] font-semibold text-[#014ABA]">
+                        {edu.duration}
+                      </span>
+                      <span className="font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded bg-[#F8F3F0] border border-[#014ABA]/15 text-[#0B1A33]">
+                        {edu.gpa}
+                      </span>
+                    </div>
+                    <h3 className="font-display text-sm font-bold text-[#0B1A33] leading-snug">
+                      {edu.degree}
+                    </h3>
+                    <p className="text-xs font-medium text-[#4D5E7A] mt-0.5">{edu.institution}</p>
+                    <p className="text-xs text-[#4D5E7A]/85 mt-1.5 leading-relaxed">{edu.note}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Column 3: Achievements & Certifications */}
+          <div
+            data-about-card
+            onMouseMove={handleSpotlightMove}
+            className="spotlight-card lg:col-span-4 bg-[#F8F3F0]/65 border border-[#014ABA]/15 rounded-2xl p-6 sm:p-8 flex flex-col justify-between"
+          >
+            <div>
+              <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-widest text-[#014ABA] font-semibold mb-6">
+                <FiAward className="text-sm" />
+                <span>Achievements &amp; Certs</span>
+              </div>
+
+              <div className="space-y-3.5">
+                {achievements.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="bg-white/85 border border-[#014ABA]/10 rounded-xl p-4 hover:border-[#014ABA]/35 transition-colors"
+                  >
+                    <div className="flex items-start justify-between gap-2 mb-1">
+                      <h3 className="font-display text-sm font-bold text-[#0B1A33] leading-snug">
+                        {item.title}
+                      </h3>
+                      <span className="font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded bg-[#F8F3F0] border border-[#014ABA]/15 text-[#014ABA] shrink-0">
+                        {item.year}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#4D5E7A] leading-relaxed">{item.detail}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 }
