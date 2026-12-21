@@ -151,8 +151,10 @@ export default {
         timeZone: "Asia/Kathmandu",
       }).format(new Date()) + " NPT";
 
-      const fromEmail = env.RESEND_FROM_EMAIL || "Portfolio Contact <onboarding@resend.dev>";
-      const toEmail = env.CONTACT_TO_EMAIL || "contactwitharunlaudari@gmail.com";
+      const rawFrom = env.RESEND_FROM_EMAIL || "Portfolio Contact <onboarding@resend.dev>";
+      const rawTo = env.CONTACT_TO_EMAIL || "contactwitharunlaudari@gmail.com";
+      const fromEmail = String(rawFrom).trim().replace(/^["']|["']$/g, "");
+      const toEmail = String(rawTo).trim().replace(/^["']|["']$/g, "");
 
       const html = buildEmailHtml({ name, email, subject, message, receivedAt });
       const text = [
